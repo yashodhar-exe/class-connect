@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAssignments, createAssignment, deleteAssignment, submitAssignment, toggleAssignmentFileLike, deleteAssignmentFile, getAssignmentSubmissions, gradeSubmission, getProjects, createProject, updateProject, getLabRecords, createLabRecord, deleteLabRecord, getResources, createResource, deleteResource, getQuestionPapers, createQuestionPaper, deleteQuestionPaper, getTimetable, updateTimetableEntry, extractTimetableFromImage, replaceTimetable, deleteTimetableEntry, } from '../controllers/academicController.js';
+import { getAssignments, createAssignment, deleteAssignment, toggleAssignmentComplete, submitAssignment, toggleAssignmentFileLike, deleteAssignmentFile, getAssignmentSubmissions, gradeSubmission, getProjects, createProject, updateProject, getLabRecords, createLabRecord, deleteLabRecord, getResources, createResource, deleteResource, getQuestionPapers, createQuestionPaper, deleteQuestionPaper, getTimetable, updateTimetableEntry, extractTimetableFromImage, replaceTimetable, deleteTimetableEntry, } from '../controllers/academicController.js';
 import { authenticate, requireApproved, requireAdmin } from '../middleware/auth.js';
 import { imageUpload } from '../middleware/upload.js';
 const router = Router();
@@ -8,6 +8,7 @@ router.use(authenticate, requireApproved);
 // Assignments
 router.get('/assignments', getAssignments);
 router.post('/assignments', createAssignment);
+router.patch('/assignments/:assignmentId/toggle-complete', toggleAssignmentComplete);
 router.delete('/assignments/:assignmentId', deleteAssignment);
 router.post('/assignments/:assignmentId/submit', submitAssignment);
 router.post('/assignments/:assignmentId/files', submitAssignment);

@@ -5,6 +5,7 @@ import { SocketProvider } from './contexts/SocketContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AppLayout } from './components/layout/AppLayout';
+import { AuthLayout } from './components/layout/AuthLayout';
 import { Loader } from './components/ui/Loader';
 // Auth Pages
 import { Login } from './pages/auth/Login';
@@ -74,13 +75,13 @@ export const App = () => {
           <AuthProvider>
             <SocketProvider>
           <Routes>
-            {/* Public Auth Routes */}
-            <Route path="/login" element={<PublicRoute>
-                  <Login />
-                </PublicRoute>}/>
-            <Route path="/register" element={<PublicRoute>
-                  <Register />
-                </PublicRoute>}/>
+            {/* Public Auth Routes (shared layout keeps TechText mounted) */}
+            <Route element={<PublicRoute>
+                  <AuthLayout />
+                </PublicRoute>}>
+              <Route path="/login" element={<Login />}/>
+              <Route path="/register" element={<Register />}/>
+            </Route>
             <Route path="/pending-approval" element={<PendingApproval />}/>
 
             {/* Protected Student Routes */}

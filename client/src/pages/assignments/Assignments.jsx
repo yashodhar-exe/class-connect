@@ -19,6 +19,7 @@ import { FileUploadInput } from '../../components/ui/FileUploadInput';
 import { Loader } from '../../components/ui/Loader';
 import JellyRadio from '../../components/ui/JellyRadio';
 import PulseHeart from '../../components/ui/PulseHeart';
+import StatusMark from '../../components/ui/StatusMark';
 import { OFFICIAL_SUBJECTS, SUBJECT_FILTER_OPTIONS } from '../../constants/subjects';
 
 const ASSIGNMENT_FILE_ACCEPT = '.pdf,.ppt,.pptx,.doc,.docx,.zip,.txt,.c,.cpp,.java,.py,.jpg,.jpeg,.png,.webp,.gif';
@@ -37,6 +38,7 @@ export const Assignments = () => {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedSubject, setSelectedSubject] = useState('All');
+  const [togglingIds, setTogglingIds] = useState(() => new Set());
 
   const [activeAssignment, setActiveAssignment] = useState(null);
   const [uploadFiles, setUploadFiles] = useState([]);
@@ -246,6 +248,38 @@ export const Assignments = () => {
     return list;
   };
 
+  const handleToggleComplete = async (item) => {
+    const id = item._id;
+    if (togglingIds.has(id)) return;
+    const prevValue = Boolean(item.isCompleted);
+    const nextValue = !prevValue;
+    setTogglingIds((prev) => new Set(prev).add(id));
+    setAssignments((prev) =>
+      prev.map((a) => (String(a._id) === String(id) ? { ...a, isCompleted: nextValue } : a))
+    );
+    try {
+      const res = await api.patch(`/academic/assignments/${id}/toggle-complete`);
+      if (typeof res.data?.isCompleted === 'boolean') {
+        setAssignments((prev) =>
+          prev.map((a) =>
+            String(a._id) === String(id) ? { ...a, isCompleted: res.data.isCompleted } : a
+          )
+        );
+      }
+    } catch (err) {
+      setAssignments((prev) =>
+        prev.map((a) => (String(a._id) === String(id) ? { ...a, isCompleted: prevValue } : a))
+      );
+      toast.error('Failed to update assignment', err.response?.data?.message || err.message);
+    } finally {
+      setTogglingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }
+  };
+
   const handleDeleteAssignment = async (item) => {
     if (!confirm(`Delete "${item.title}" and all its files?`)) return;
     try {
@@ -369,6 +403,12 @@ export const Assignments = () => {
           filtered.map((item) => {
             const files = getAllFiles(item);
             const isLate = new Date() > new Date(item.dueDate);
+            const isDone = Boolean(item.isCompleted);
+            const markStatus = togglingIds.has(item._id)
+              ? 'running'
+              : isDone
+              ? 'done'
+              : 'pending';
 
             return (
               <Card key={item._id} elevated className="flex flex-col justify-between gap-5">
@@ -376,9 +416,13 @@ export const Assignments = () => {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Badge variant="purple">{item.subject}</Badge>
-                      <Badge variant={isLate ? 'error' : 'live'}>
-                        {isLate ? 'Overdue' : 'Active'}
-                      </Badge>
+                      {isDone ? (
+                        <Badge variant="success">Done</Badge>
+                      ) : (
+                        <Badge variant={isLate ? 'error' : 'live'}>
+                          {isLate ? 'Overdue' : 'Active'}
+                        </Badge>
+                      )}
                     </div>
 
                     {canDelete(item.createdBy) && (
@@ -393,14 +437,44 @@ export const Assignments = () => {
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#0B0B0F] leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-[13px] text-[#6E6E73] leading-relaxed">{item.description}</p>
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleComplete(item)}
+                      aria-label={isDone ? `Mark "${item.title}" not done` : `Mark "${item.title}" done`}
+                      className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-lg"
+                    >
+                      <StatusMark
+                        status={markStatus}
+                        label={item.title}
+                        color="#0B0B0F"
+                        doneColor="#34C759"
+                        errorColor="#FF3B30"
+                        size={22}
+                        strokeWidth={2}
+                        dashes={8}
+                        fontSize={17}
+                        fillOpacity={0.08}
+                        strike
+                        strikeDelay={60}
+                        className="font-semibold tracking-[-0.02em]"
+                        style={markStatus === 'pending' ? { '--sm-label-o': 1 } : undefined}
+                      />
+                    </button>
+                    <p
+                      className={`text-[13px] text-[#6E6E73] leading-relaxed pl-[31px] transition-opacity ${
+                        isDone ? 'opacity-60' : ''
+                      }`}
+                    >
+                      {item.description}
+                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#86868B]">
+                  <div
+                    className={`flex flex-wrap items-center gap-4 text-xs text-[#86868B] pl-[31px] transition-opacity ${
+                      isDone ? 'opacity-60' : ''
+                    }`}
+                  >
                     <span className="inline-flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" />
                       <span>{item.creatorName || item.createdBy?.name || 'Member'}</span>
@@ -416,7 +490,7 @@ export const Assignments = () => {
                 <div className="pt-4 border-t border-black/[0.06] space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#1D1D1F]">Files</span>
-                    <span className="text-[#86868B] tabular-nums">{files.length}</span>
+                    <span className="font-medium text-[#86868B]">{files.length}</span>
                   </div>
 
                   {files.length === 0 ? (

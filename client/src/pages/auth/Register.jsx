@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Terminal, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -46,19 +46,7 @@ export const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] flex flex-col justify-center items-center py-12 px-4 sm:px-6 font-sans">
-      <div className="w-full max-w-[420px] space-y-7">
-        {/* Preserved Class Connect Logo */}
-        <div className="flex items-center justify-center gap-2.5 select-none">
-          <div className="w-9 h-9 rounded-sm bg-[#6C35F5] flex items-center justify-center text-white">
-            <Terminal className="w-5 h-5" />
-          </div>
-          <span className="font-semibold text-[22px] tracking-[-0.03em] text-[#0B0B0F]">
-            Class Connect
-          </span>
-        </div>
-
-        <div className="apple-card rounded-[32px] p-7 sm:p-8 space-y-6">
+    <div className="apple-card rounded-[32px] p-7 sm:p-8 space-y-6">
           <div className="flex items-center justify-between">
             <h1 className="text-[20px] font-semibold tracking-[-0.025em] text-[#0B0B0F]">
               Create account
@@ -130,8 +118,6 @@ export const Register = () => {
               </Button>
             </div>
           </form>
-        </div>
-      </div>
     </div>
   );
 };

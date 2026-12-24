@@ -163,7 +163,7 @@ export const QuestionPapers = () => {
       </div>
 
       {/* Subject Filter */}
-      <div className="overflow-x-auto max-w-full -mx-2 px-2">
+      <div className="overflow-x-auto max-w-full -mx-2 pl-[13px] pr-2">
         <JellyRadio
           ariaLabel="Filter by subject"
           items={subjects}

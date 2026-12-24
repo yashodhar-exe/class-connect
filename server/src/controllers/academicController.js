@@ -29,11 +29,17 @@ export const getAssignments = async (req, res, next) => {
             subByAssignment.get(aId).push(s);
         });
 
+        const currentUserId = req.user?._id?.toString();
         const enriched = assignments.map((a) => {
             const doc = a.toObject();
             const subs = subByAssignment.get(a._id.toString()) || [];
+            const completedIds = Array.isArray(doc.completedBy)
+                ? doc.completedBy.map((id) => id.toString())
+                : [];
+            doc.isCompleted = Boolean(currentUserId && completedIds.includes(currentUserId));
+            delete doc.completedBy;
             doc.submissions = subs;
-            doc.userSubmission = subs.find((s) => s.student?._id?.toString() === req.user?._id?.toString()) || null;
+            doc.userSubmission = subs.find((s) => s.student?._id?.toString() === currentUserId) || null;
             return doc;
         });
         res.status(200).json({ success: true, count: assignments.length, assignments: enriched });
@@ -291,6 +297,36 @@ export const toggleAssignmentFileLike = async (req, res, next) => {
         }
 
         return next(new AppError('File not found.', 404));
+    }
+    catch (err) {
+        next(err);
+    }
+};
+export const toggleAssignmentComplete = async (req, res, next) => {
+    try {
+        const { assignmentId } = req.params;
+        const assignment = await Assignment.findById(assignmentId).select('completedBy');
+        if (!assignment) {
+            return next(new AppError('Assignment not found.', 404));
+        }
+
+        const userIdStr = req.user._id.toString();
+        const alreadyCompleted = (assignment.completedBy || []).some(
+            (id) => id.toString() === userIdStr
+        );
+
+        await Assignment.updateOne(
+            { _id: assignmentId },
+            alreadyCompleted
+                ? { $pull: { completedBy: req.user._id } }
+                : { $addToSet: { completedBy: req.user._id } }
+        );
+
+        res.status(200).json({
+            success: true,
+            isCompleted: !alreadyCompleted,
+            message: !alreadyCompleted ? 'Marked as done.' : 'Marked as not done.',
+        });
     }
     catch (err) {
         next(err);

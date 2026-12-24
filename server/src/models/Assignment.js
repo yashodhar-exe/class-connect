@@ -82,6 +82,10 @@ const assignmentSchema = new Schema({
         enum: ['active', 'closed'],
         default: 'active',
     },
+    completedBy: [{
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+    }],
 }, {
     timestamps: true,
 });
