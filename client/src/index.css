@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ios-canvas: #F5F5F7;
+    --ios-surface: #FFFFFF;
+    --ios-inset: #EFEFF4;
+    --ios-ink: #0B0B0F;
+    --ios-text: #1D1D1F;
+    --ios-secondary: #6E6E73;
+    --ios-muted: #86868B;
+    --accent-rgb: 10 122 255;
+    --accent-hover-rgb: 0 102 214;
+    --accent-tint-rgb: 235 244 255;
+    --accent-tint-hover-rgb: 220 235 255;
+    --ios-blue: rgb(var(--accent-rgb));
+    --ios-blue-tint: rgb(var(--accent-tint-rgb));
+    --ios-hairline: rgba(15, 23, 42, 0.07);
+  }
+
+  html {
+    background-color: var(--ios-canvas);
+  }
+
+  body {
+    background-color: var(--ios-canvas);
+    color: var(--ios-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--ios-ink);
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(134, 134, 139, 0.35);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(110, 110, 115, 0.55);
+  }
+
+  .scroll-inset::-webkit-scrollbar-track {
+    margin-block: 14px;
+  }
+
+  .scroll-inset-sm::-webkit-scrollbar-track {
+    margin-block: 6px;
+  }
+}
+
+@layer components {
+  .apple-card {
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .apple-card-hover {
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .apple-card-hover:hover {
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .frosted-topbar {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+  }
+
+  .frosted-sidebar {
+    background-color: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-right: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .frosted-popover {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 16px 40px rgba(15, 23, 42, 0.12);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+dialog.ios-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.ios-dialog::backdrop {
+  background-color: rgba(11, 11, 15, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ios-table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
