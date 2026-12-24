@@ -23,7 +23,7 @@ import StatusMark from '../../components/ui/StatusMark';
 import { OFFICIAL_SUBJECTS, SUBJECT_FILTER_OPTIONS } from '../../constants/subjects';
 
 const ASSIGNMENT_FILE_ACCEPT = '.pdf,.ppt,.pptx,.doc,.docx,.zip,.txt,.c,.cpp,.java,.py,.jpg,.jpeg,.png,.webp,.gif';
-const ASSIGNMENT_FORMATS_TEXT = 'PDF, PPT, DOC, JPG, PNG, WEBP, GIF, ZIP, or code (up to 25 MB)';
+const ASSIGNMENT_FORMATS_TEXT = 'PDF, PPT, DOC, JPG, PNG, WEBP, GIF, ZIP, or code';
 
 export const Assignments = () => {
   const { user, isAdmin } = useAuth();

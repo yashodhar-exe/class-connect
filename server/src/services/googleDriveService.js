@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import fs from 'fs';
 import { google } from 'googleapis';
 import { Readable } from 'stream';
 import { ENV, isGoogleOAuthConfigured } from '../config/env.js';
@@ -297,7 +298,7 @@ export class GoogleDriveService {
 
             const media = {
                 mimeType: file.mimetype || 'application/octet-stream',
-                body: Readable.from(file.buffer),
+                body: file.path ? fs.createReadStream(file.path) : Readable.from(file.buffer),
             };
 
             const response = await drive.files.create({

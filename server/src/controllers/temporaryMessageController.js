@@ -2,6 +2,7 @@ import { TemporaryMessage } from '../models/Note.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ENV } from '../config/env.js';
 import { broadcastTemporaryMessage, broadcastDeleteMessage } from '../services/socketService.js';
+import { notifyApprovedUsers } from '../services/notificationService.js';
 export const getTemporaryMessages = async (req, res, next) => {
     try {
         const section = String(req.user?.section || ENV.ALLOWED_SECTION || '21').trim();
@@ -41,6 +42,15 @@ export const postTemporaryMessage = async (req, res, next) => {
         const populated = await TemporaryMessage.findById(tempMessage._id).populate('sender', 'name rollNumber avatar');
         // Real-time delivery to all active sockets in section
         broadcastTemporaryMessage(section, populated);
+        const trimmed = message.trim();
+        const preview = trimmed.length > 80 ? `${trimmed.slice(0, 77)}...` : trimmed;
+        await notifyApprovedUsers({
+            excludeUserId: user._id,
+            title: `New message from ${user.name}`,
+            message: preview,
+            type: 'message',
+            link: '/messages',
+        });
         res.status(201).json({ success: true, message: 'Message sent.', data: populated });
     }
     catch (err) {

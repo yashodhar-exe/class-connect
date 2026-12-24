@@ -57,8 +57,8 @@ export const Register = () => {
           </div>
 
           {error && (
-            <div className="p-3 bg-[#FEECEB] rounded-[14px] flex items-start gap-2 text-xs text-[#D92D20]">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="p-3 bg-[#FEECEB] rounded-[14px] flex items-center gap-2 text-xs text-[#D92D20]">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}

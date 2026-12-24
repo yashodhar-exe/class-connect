@@ -1,12 +1,22 @@
+import crypto from 'crypto';
+import os from 'os';
+import path from 'path';
 import multer from 'multer';
 import { AppError } from './errorHandler.js';
-// Memory storage keeps file buffers in memory for immediate streaming to Google Drive
-const storage = multer.memoryStorage();
-export const upload = multer({
-    storage,
-    limits: {
-        fileSize: 25 * 1024 * 1024, // 25 MB max limit
+
+// Disk storage streams large files to Google Drive without exhausting server RAM
+const diskStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, os.tmpdir()),
+    filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').slice(0, 16);
+        cb(null, `cc-${Date.now()}-${crypto.randomUUID()}${ext}`);
     },
+});
+// Memory storage keeps small timetable image buffers in memory for Gemini extraction
+const memoryStorage = multer.memoryStorage();
+
+export const upload = multer({
+    storage: diskStorage,
     fileFilter: (_req, file, cb) => {
         // Allowed file types: PDF, Word, PowerPoint, Text, Zip, Code, Images
         const allowedMimeTypes = [
@@ -35,7 +45,7 @@ export const upload = multer({
 });
 
 export const imageUpload = multer({
-    storage,
+    storage: memoryStorage,
     limits: {
         fileSize: 10 * 1024 * 1024, // 10 MB max for timetable images
     },

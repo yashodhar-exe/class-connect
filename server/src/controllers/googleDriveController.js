@@ -117,6 +117,7 @@ export const uploadFile = async (req, res, next) => {
         const uploaded = await GoogleDriveService.uploadFile(userId, {
             originalname: req.file.originalname,
             mimetype: req.file.mimetype,
+            path: req.file.path,
             buffer: req.file.buffer,
             size: req.file.size,
         });
@@ -140,6 +141,11 @@ export const uploadFile = async (req, res, next) => {
     }
     catch (err) {
         next(err);
+    }
+    finally {
+        if (req.file?.path) {
+            fs.promises.unlink(req.file.path).catch(() => {});
+        }
     }
 };
 

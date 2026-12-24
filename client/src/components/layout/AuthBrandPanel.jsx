@@ -8,7 +8,7 @@ export const AuthBrandPanel = () => {
   return (
     <div className="hidden lg:flex flex-1 min-w-0 flex-col justify-center pl-10 xl:pl-16 pr-4 select-none">
       <div className="w-full max-w-[720px]">
-        <div className="flex flex-col gap-0">
+        <div className="flex flex-col -space-y-4 xl:-space-y-6">
           <div className="w-full h-[136px] xl:h-[164px]">
             <TechText
               text="CLASS"

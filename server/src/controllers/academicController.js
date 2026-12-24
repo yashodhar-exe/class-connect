@@ -7,6 +7,7 @@ import { TimetableEntry } from '../models/TimetableEntry.js';
 import { Notification } from '../models/Note.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { sendNotificationToUser } from '../services/socketService.js';
+import { notifyApprovedUsers } from '../services/notificationService.js';
 import { extractTimetableFromImageBuffer, normalizeTimetableEntries } from '../services/timetableParserService.js';
 import { GoogleDriveService } from '../services/googleDriveService.js';
 import { User } from '../models/User.js';
@@ -109,20 +110,14 @@ export const createAssignment = async (req, res, next) => {
             creatorRollNumber: req.user.rollNumber,
             section: req.user.section || '21',
         });
-        // Notify all approved students of new assignment
-        const students = await User.find({ role: 'student', status: 'approved' });
-        for (const student of students) {
-            if (student._id.toString() !== req.user._id.toString()) {
-                const notif = await Notification.create({
-                    recipient: student._id,
-                    title: `New Assignment: ${title}`,
-                    message: `${subject} assignment posted by ${req.user.name} (${req.user.rollNumber})`,
-                    type: 'assignment',
-                    link: '/assignments',
-                });
-                sendNotificationToUser(student._id.toString(), notif);
-            }
-        }
+        // Notify all approved users (including admins) except the creator
+        await notifyApprovedUsers({
+            excludeUserId: req.user._id,
+            title: 'New Assignment',
+            message: `${subject} · ${title} (by ${req.user.name})`,
+            type: 'assignment',
+            link: '/assignments',
+        });
         res.status(201).json({ success: true, message: 'Assignment published successfully.', assignment });
     }
     catch (err) {

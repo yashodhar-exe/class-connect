@@ -11,7 +11,7 @@ export const FileUploadInput = ({
   selectedFiles = [],
   onFilesSelect,
   accept = '.pdf,.ppt,.pptx,.doc,.docx,.zip,.txt,.c,.cpp,.java,.py',
-  formatsText = 'PDF, PPT, DOC, ZIP, or code (up to 25 MB)',
+  formatsText = 'PDF, PPT, DOC, ZIP, or code',
   helperText,
   required = false,
 }) => {

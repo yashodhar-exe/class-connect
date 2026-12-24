@@ -123,7 +123,13 @@ export const TopNavBar = () => {
                   notifications.map((notif) => (
                     <div
                       key={notif._id}
-                      onClick={() => !notif.isRead && markNotificationRead(notif._id)}
+                      onClick={() => {
+                        if (!notif.isRead) markNotificationRead(notif._id);
+                        if (notif.link) {
+                          navigate(notif.link);
+                          setShowNotifications(false);
+                        }
+                      }}
                       className={`p-3 cursor-pointer rounded-[14px] transition-colors ${notif.isRead ? 'opacity-65 hover:bg-[#F5F5F7]' : 'bg-accent-tint/65 hover:bg-accent-tint'
                         }`}
                     >

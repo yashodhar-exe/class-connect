@@ -1,5 +1,6 @@
 import { Note, Reminder } from '../models/Note.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { notifyApprovedUsers } from '../services/notificationService.js';
 // --- PERSONAL NOTES ---
 export const getNotes = async (req, res, next) => {
     try {
@@ -92,6 +93,13 @@ export const createReminder = async (req, res, next) => {
             relatedModule: relatedModule || 'personal',
         });
         await reminder.populate('user', 'name');
+        await notifyApprovedUsers({
+            excludeUserId: req.user._id,
+            title: 'New Reminder',
+            message: `${title} (by ${req.user.name})`,
+            type: 'reminder',
+            link: '/reminders',
+        });
         res.status(201).json({ success: true, message: 'Reminder created.', reminder });
     }
     catch (err) {

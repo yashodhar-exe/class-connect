@@ -116,13 +116,15 @@ export const SocketProvider = ({ children }) => {
 
         // Handle user notifications (deduplicated by _id)
         newSocket.on('new_notification', (notif) => {
+            const onMessagesPage = window.location.pathname === '/messages';
+            const isChatMessage = notif?.type === 'message';
             setNotifications((prev) => {
                 if (notif?._id && prev.some((n) => String(n._id) === String(notif._id)))
                     return prev;
                 return [notif, ...prev];
             });
             setUnreadCount((c) => c + 1);
-            if (notif?.title) {
+            if (notif?.title && !(isChatMessage && onMessagesPage)) {
                 toast.info(notif.title, notif.message || '');
             }
         });

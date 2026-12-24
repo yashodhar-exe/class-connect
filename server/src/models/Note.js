@@ -137,7 +137,7 @@ const notificationSchema = new Schema({
     },
     type: {
         type: String,
-        enum: ['assignment', 'resource', 'reminder', 'announcement', 'approval', 'system'],
+        enum: ['assignment', 'resource', 'reminder', 'message', 'announcement', 'approval', 'system'],
         default: 'system',
     },
     link: {
