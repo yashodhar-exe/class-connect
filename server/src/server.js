@@ -1,6 +1,6 @@
 import http from 'http';
 import app from './app.js';
-import { ENV, isGoogleOAuthConfigured, isGeminiConfigured } from './config/env.js';
+import { ENV, isGoogleOAuthConfigured, isGeminiConfigured, isWebPushConfigured } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { initSocket } from './services/socketService.js';
 import { initCronJobs } from './services/cronService.js';
@@ -28,9 +28,13 @@ const startServer = async () => {
             const geminiState = isGeminiConfigured()
                 ? `Configured (${ENV.GEMINI_MODEL})`
                 : 'Not configured (missing GEMINI_API_KEY)';
+            const pushState = isWebPushConfigured()
+                ? 'Web Push configured'
+                : 'Not configured (missing VAPID keys)';
             console.log(`[server] http://localhost:${ENV.PORT}`);
             console.log(`[drive] ${driveState}`);
             console.log(`[gemini] ${geminiState}`);
+            console.log(`[push] ${pushState}`);
         });
 
         const shutdown = () => {

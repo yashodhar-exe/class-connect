@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Cloud, CloudOff, CheckCircle2, AlertCircle, HardDrive, RefreshCw, Key, Palette, Check } from 'lucide-react';
+import { Cloud, CloudOff, CheckCircle2, AlertCircle, HardDrive, RefreshCw, Key, Palette, Check, Bell, BellOff, Send } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { api } from '../../services/api';
+import {
+  getPushState,
+  subscribeToPush,
+  unsubscribeFromPush,
+  sendTestPushNotification,
+} from '../../services/pushService';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -40,6 +46,26 @@ export const ProfileSettings = () => {
   const [profileSuccess, setProfileSuccess] = useState(false);
   const [profileError, setProfileError] = useState('');
 
+  const [pushState, setPushState] = useState({
+    supported: true,
+    configured: false,
+    permission: 'default',
+    subscribed: false,
+  });
+  const [loadingPush, setLoadingPush] = useState(true);
+  const [updatingPush, setUpdatingPush] = useState(false);
+  const [testingPush, setTestingPush] = useState(false);
+
+  const refreshPushState = async () => {
+    try {
+      setLoadingPush(true);
+      const next = await getPushState();
+      setPushState(next);
+    } finally {
+      setLoadingPush(false);
+    }
+  };
+
   const fetchDriveStatus = async () => {
     try {
       setLoadingDrive(true);
@@ -57,6 +83,7 @@ export const ProfileSettings = () => {
 
   useEffect(() => {
     fetchDriveStatus();
+    refreshPushState();
     if (user) {
       if (user.name) setName(user.name);
       if (user.email) setEmail(user.email);
@@ -151,6 +178,37 @@ export const ProfileSettings = () => {
       setProfileError(err.response?.data?.message || err.message || 'Failed to save changes.');
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const handleTogglePush = async () => {
+    try {
+      setUpdatingPush(true);
+      if (pushState.subscribed) {
+        await unsubscribeFromPush();
+        toast.success('Notifications disabled');
+      } else {
+        await subscribeToPush();
+        toast.success('Notifications enabled');
+      }
+      await refreshPushState();
+    } catch (err) {
+      toast.error('Notification update failed', err.response?.data?.message || err.message);
+      await refreshPushState();
+    } finally {
+      setUpdatingPush(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    try {
+      setTestingPush(true);
+      await sendTestPushNotification();
+      toast.success('Test notification sent');
+    } catch (err) {
+      toast.error('Test failed', err.response?.data?.message || err.message);
+    } finally {
+      setTestingPush(false);
     }
   };
 
@@ -388,6 +446,92 @@ export const ProfileSettings = () => {
                 </button>
               );
             })}
+          </div>
+        </Card>
+
+        {/* 4. Notifications Card */}
+        <Card className="p-6 sm:p-7 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-accent-tint text-accent flex items-center justify-center shrink-0">
+                <Bell className="w-5 h-5" />
+              </div>
+              <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#0B0B0F]">
+                Notifications
+              </h2>
+            </div>
+
+            <Badge
+              variant={
+                !pushState.supported || !pushState.configured
+                  ? 'neutral'
+                  : pushState.permission === 'denied'
+                    ? 'error'
+                    : pushState.subscribed
+                      ? 'live'
+                      : 'neutral'
+              }
+            >
+              {loadingPush
+                ? 'Checking...'
+                : !pushState.supported
+                  ? 'Unsupported'
+                  : !pushState.configured
+                    ? 'Not Set Up'
+                    : pushState.permission === 'denied'
+                      ? 'Blocked'
+                      : pushState.subscribed
+                        ? 'Enabled'
+                        : 'Off'}
+            </Badge>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-[13px] text-[#6E6E73]">
+              {!pushState.supported
+                ? 'This browser does not support push notifications.'
+                : !pushState.configured
+                  ? 'Server push keys are not configured yet.'
+                  : pushState.permission === 'denied'
+                    ? 'Notifications are blocked in your browser site settings.'
+                    : pushState.subscribed
+                      ? 'Receiving Chrome alerts for new messages, assignments, and reminders.'
+                      : 'Get Chrome alerts for new messages, assignments, and reminders even when the tab is closed.'}
+            </p>
+
+            {pushState.supported && pushState.configured && pushState.permission !== 'denied' && (
+              <div className="flex items-center gap-2 shrink-0">
+                {pushState.subscribed && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleTestPush}
+                    isLoading={testingPush}
+                  >
+                    <Send className="w-3.5 h-3.5 mr-1.5" />
+                    <span>Test</span>
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant={pushState.subscribed ? 'secondary' : 'accent'}
+                  onClick={handleTogglePush}
+                  isLoading={updatingPush}
+                >
+                  {pushState.subscribed ? (
+                    <>
+                      <BellOff className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Disable</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Enable</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
           </div>
         </Card>
       </div>

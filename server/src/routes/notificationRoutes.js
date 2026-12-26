@@ -1,9 +1,13 @@
 import { Router } from 'express';
-import { getNotifications, markAsRead, markAllAsRead, } from '../controllers/notificationController.js';
-import { authenticate } from '../middleware/auth.js';
+import { getNotifications, markAsRead, markAllAsRead, getVapidPublicKey, subscribePush, unsubscribePush, sendTestPush, } from '../controllers/notificationController.js';
+import { authenticate, requireApproved } from '../middleware/auth.js';
 const router = Router();
 router.use(authenticate);
 router.get('/notifications', getNotifications);
 router.patch('/notifications/:notificationId/read', markAsRead);
 router.post('/notifications/read-all', markAllAsRead);
+router.get('/vapid-public-key', requireApproved, getVapidPublicKey);
+router.post('/push-subscribe', requireApproved, subscribePush);
+router.post('/push-unsubscribe', requireApproved, unsubscribePush);
+router.post('/push-test', requireApproved, sendTestPush);
 export default router;

@@ -1,6 +1,7 @@
 import { Notification } from '../models/Note.js';
 import { User } from '../models/User.js';
 import { sendNotificationToUser } from './socketService.js';
+import { sendPushToUsers } from './webPushService.js';
 
 export const notifyApprovedUsers = async ({
     excludeUserId,
@@ -29,9 +30,20 @@ export const notifyApprovedUsers = async ({
         }));
 
         const created = await Notification.insertMany(docs);
+        const recipientIds = [];
         for (const notif of created) {
-            sendNotificationToUser(notif.recipient.toString(), notif);
+            const idStr = notif.recipient.toString();
+            recipientIds.push(notif.recipient);
+            sendNotificationToUser(idStr, notif);
         }
+
+        // Dispatch background Chrome/Web Push asynchronously without delaying API responses
+        sendPushToUsers(recipientIds, {
+            title,
+            body: message,
+            url: link || '/',
+            tag: type,
+        }).catch(() => {});
     }
     catch (err) {
         console.error(`[notify] Failed to send ${type} notifications:`, err.message);

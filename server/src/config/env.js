@@ -38,6 +38,9 @@ export const ENV = {
     GOOGLE_REDIRECT_URI: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:5000/api/google-drive/callback',
     GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
     GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-4-helium',
+    VAPID_PUBLIC_KEY: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+    VAPID_PRIVATE_KEY: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+    VAPID_SUBJECT: (process.env.VAPID_SUBJECT || 'mailto:admin@classconnect.app').trim(),
     GOOGLE_DRIVE_SCOPES: [
         'https://www.googleapis.com/auth/drive.file',
         'https://www.googleapis.com/auth/userinfo.profile',
@@ -56,3 +59,6 @@ export const isGeminiConfigured = () => {
     const apiKey = (ENV.GEMINI_API_KEY || '').trim();
     return Boolean(apiKey && !/^REPLACE_WITH/i.test(apiKey));
 };
+
+export const isWebPushConfigured = () =>
+    Boolean(ENV.VAPID_PUBLIC_KEY && ENV.VAPID_PRIVATE_KEY && ENV.VAPID_SUBJECT);
