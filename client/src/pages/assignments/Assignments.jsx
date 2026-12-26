@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { api } from '../../services/api';
 import { uploadFileToDrive } from '../../services/fileUploadService';
 import { Card } from '../../components/ui/Card';
@@ -28,6 +29,7 @@ const ASSIGNMENT_FORMATS_TEXT = 'PDF, PPT, DOC, JPG, PNG, WEBP, GIF, ZIP, or cod
 export const Assignments = () => {
   const { user, isAdmin } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const canDelete = (owner) => {
     if (isAdmin) return true;
     const ownerId = typeof owner === 'object' && owner !== null ? owner._id || owner.id : owner;
@@ -281,7 +283,13 @@ export const Assignments = () => {
   };
 
   const handleDeleteAssignment = async (item) => {
-    if (!confirm(`Delete "${item.title}" and all its files?`)) return;
+    const ok = await confirm({
+      title: 'Delete Assignment',
+      message: `Delete "${item.title}" and all its files?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/academic/assignments/${item._id}`);
       await fetchAssignments();
@@ -348,7 +356,13 @@ export const Assignments = () => {
 
   const handleDeleteFile = async (assignment, file) => {
     if (!file.deletableId) return;
-    if (!confirm(`Delete "${file.fileName}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete File',
+      message: `Delete "${file.fileName}"?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/academic/assignments/${assignment._id}/files/${file.deletableId}`);
       await fetchAssignments();

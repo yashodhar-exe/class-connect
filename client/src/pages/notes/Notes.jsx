@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Tag, Trash2, Pin, Edit3, Search } from 'lucide-react';
 import { api } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
@@ -11,6 +12,7 @@ import { OFFICIAL_SUBJECTS } from '../../constants/subjects';
 
 export const Notes = () => {
   const toast = useToast();
+  const confirm = useConfirm();
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -90,7 +92,13 @@ export const Notes = () => {
   };
 
   const handleDeleteNote = async (id) => {
-    if (!confirm('Delete this note?')) return;
+    const ok = await confirm({
+      title: 'Delete Note',
+      message: 'Delete this note?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/user/notes/${id}`);
       setNotes((prev) => prev.filter((n) => n._id !== id));

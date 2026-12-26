@@ -5,12 +5,14 @@ import 'ldrs/react/DotPulse.css';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSocket } from '../../contexts/SocketContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { Card } from '../../components/ui/Card';
 import { api } from '../../services/api';
 
 export const TemporaryMessages = () => {
   const { user, isAdmin } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const { messages, sendMessage, typingUsers, sendTyping, sendStopTyping, refreshMessages } = useSocket();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -59,7 +61,13 @@ export const TemporaryMessages = () => {
   };
 
   const handleDelete = async (messageId) => {
-    if (!confirm('Delete this message?')) return;
+    const ok = await confirm({
+      title: 'Delete Message',
+      message: 'Delete this message?',
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/temporary-messages/messages/${messageId}`);
       await refreshMessages();

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { api } from '../../services/api';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -26,6 +27,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 export const Timetable = () => {
   const { isAdmin } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const [timetable, setTimetable] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState('Monday');
@@ -138,7 +140,13 @@ export const Timetable = () => {
   };
 
   const handleDeleteEntry = async (entryId) => {
-    if (!confirm('Remove this period?')) return;
+    const ok = await confirm({
+      title: 'Remove Period',
+      message: 'Remove this period?',
+      confirmLabel: 'Remove',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/academic/timetable/${entryId}`);
       await fetchTimetable();

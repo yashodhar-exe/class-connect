@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Plus, ExternalLink, CheckCircle2, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { api } from '../../services/api';
 import { uploadFileToDrive } from '../../services/fileUploadService';
@@ -21,6 +22,7 @@ const PAPER_FILTER_SUBJECTS = ['All', ...PAPER_SUBJECTS];
 
 export const QuestionPapers = () => {
   const toast = useToast();
+  const confirm = useConfirm();
   const { accentColor } = useTheme();
   const [searchParams] = useSearchParams();
   const initialExamType = searchParams.get('examType') || 'all';
@@ -117,7 +119,13 @@ export const QuestionPapers = () => {
   };
 
   const handleDeletePaper = async (paper) => {
-    if (!confirm(`Delete "${paper.fileName || paper.subject}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete Question Paper',
+      message: `Delete "${paper.fileName || paper.subject}"?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/academic/question-papers/${paper._id}`);
       await fetchPapers();

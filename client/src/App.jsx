@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SocketProvider } from './contexts/SocketContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { ConfirmProvider } from './contexts/ConfirmContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { Loader } from './components/ui/Loader';
@@ -72,8 +73,9 @@ export const App = () => {
     return (<BrowserRouter>
       <ThemeProvider>
         <ToastProvider>
-          <AuthProvider>
-            <SocketProvider>
+          <ConfirmProvider>
+            <AuthProvider>
+              <SocketProvider>
           <Routes>
             {/* Public Auth Routes (shared layout keeps TechText mounted) */}
             <Route element={<PublicRoute>
@@ -128,8 +130,9 @@ export const App = () => {
             <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
             <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
           </Routes>
-            </SocketProvider>
-          </AuthProvider>
+              </SocketProvider>
+            </AuthProvider>
+          </ConfirmProvider>
         </ToastProvider>
       </ThemeProvider>
     </BrowserRouter>);

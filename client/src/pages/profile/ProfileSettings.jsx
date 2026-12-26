@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Cloud, CloudOff, CheckCircle2, AlertCircle, HardDrive, RefreshCw, Key, Palette, Check, Bell, BellOff, Send } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { api } from '../../services/api';
 import {
@@ -21,6 +22,7 @@ import { Loader } from '../../components/ui/Loader';
 export const ProfileSettings = () => {
   const { user, updateUser, isAdmin } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const { themeId, theme, presets, setTheme } = useTheme();
   const [searchParams] = useSearchParams();
   const driveStatusParam = searchParams.get('drive_status');
@@ -142,7 +144,13 @@ export const ProfileSettings = () => {
   };
 
   const handleDisconnectDrive = async () => {
-    if (!confirm('Disconnect Google Drive? Existing files stay in your Drive.')) return;
+    const ok = await confirm({
+      title: 'Disconnect Google Drive',
+      message: 'Disconnect Google Drive? Existing files stay in your Drive.',
+      confirmLabel: 'Disconnect',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       setDisconnecting(true);
       setDriveActionError('');

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, ExternalLink, Plus, Copy, Check, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../contexts/ConfirmContext';
 import { api } from '../../services/api';
 import { uploadFileToDrive } from '../../services/fileUploadService';
 import { Card } from '../../components/ui/Card';
@@ -17,6 +18,7 @@ import { OFFICIAL_SUBJECTS, SUBJECT_FILTER_OPTIONS } from '../../constants/subje
 export const LabRecords = () => {
   const { isAdmin, user } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const canDelete = (owner) => {
     if (isAdmin) return true;
     const ownerId = typeof owner === 'object' && owner !== null ? owner._id || owner.id : owner;
@@ -106,7 +108,13 @@ export const LabRecords = () => {
   };
 
   const handleDeleteRecord = async (item) => {
-    if (!confirm(`Delete Experiment #${item.experimentNumber}: "${item.experimentName}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete Lab Record',
+      message: `Delete Experiment #${item.experimentNumber}: "${item.experimentName}"?`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/academic/lab-records/${item._id}`);
       await fetchRecords();

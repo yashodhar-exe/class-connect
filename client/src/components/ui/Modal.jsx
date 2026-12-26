@@ -72,7 +72,7 @@ export const Modal = ({ isOpen, onClose, title, description, children, maxWidth 
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#E5E5EA] flex items-center justify-center transition-colors shrink-0"
+              className="w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#E5E5EA] flex items-center justify-center transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             >
               <X className="w-4 h-4" />
             </button>
