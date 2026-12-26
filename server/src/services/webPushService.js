@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { setVapidDetails, sendNotification } from 'web-push';
 import { ENV, isWebPushConfigured } from '../config/env.js';
 import { PushSubscription } from '../models/PushSubscription.js';
 
@@ -7,7 +7,7 @@ let configured = false;
 const ensureConfigured = () => {
     if (configured) return true;
     if (!isWebPushConfigured()) return false;
-    webpush.setVapidDetails(ENV.VAPID_SUBJECT, ENV.VAPID_PUBLIC_KEY, ENV.VAPID_PRIVATE_KEY);
+    setVapidDetails(ENV.VAPID_SUBJECT, ENV.VAPID_PUBLIC_KEY, ENV.VAPID_PRIVATE_KEY);
     configured = true;
     return true;
 };
@@ -37,7 +37,7 @@ export const sendPushToUsers = async (userIds, payload) => {
 
         const results = await Promise.allSettled(
             subscriptions.map((sub) =>
-                webpush.sendNotification(
+                sendNotification(
                     {
                         endpoint: sub.endpoint,
                         keys: sub.keys,
