@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Upload,
   Calendar,
   Plus,
   User,
@@ -689,7 +688,6 @@ export const Assignments = () => {
                       }}
                       className="w-full"
                     >
-                      <Upload className="w-3.5 h-3.5 mr-1.5" />
                       <span>Add Files or Link</span>
                     </Button>
                   </div>
@@ -866,7 +864,7 @@ export const Assignments = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
-                label="Link URL (optional)"
+                label="Link URL"
                 type="text"
                 inputMode="url"
                 placeholder="https://docs.google.com/..."
