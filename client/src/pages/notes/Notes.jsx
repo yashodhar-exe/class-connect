@@ -142,11 +142,10 @@ export const Notes = () => {
           notes.map((note) => (
             <div
               key={note._id}
-              className={`rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all ${
-                note.isPinned
+              className={`rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all ${note.isPinned
                   ? 'bg-[#FFFBF0] shadow-[0_0_0_0.5px_rgba(255,149,0,0.28),0_2px_10px_rgba(255,149,0,0.08)]'
                   : 'apple-card-hover'
-              }`}
+                }`}
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
@@ -197,7 +196,6 @@ export const Notes = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingNote ? 'Edit Note' : 'New Note'}
-        description="Only visible to you."
       >
         <form onSubmit={handleSaveNote} className="space-y-4">
           <Input

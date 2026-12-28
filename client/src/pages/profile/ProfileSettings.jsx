@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Cloud, CloudOff, CheckCircle2, AlertCircle, HardDrive, RefreshCw, Key, Palette, Check, Bell, BellOff, Send } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -24,6 +24,7 @@ export const ProfileSettings = () => {
   const toast = useToast();
   const confirm = useConfirm();
   const { themeId, theme, presets, setTheme } = useTheme();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const driveStatusParam = searchParams.get('drive_status');
   const driveEmailParam = searchParams.get('email');
@@ -94,6 +95,19 @@ export const ProfileSettings = () => {
       if (user.contactNumber) setContactNumber(user.contactNumber);
     }
   }, []);
+
+  useEffect(() => {
+    if (location.hash === '#notifications') {
+      const timer = setTimeout(() => {
+        document.getElementById('notifications')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [location.hash]);
 
   const handleConnectDrive = async () => {
     setDriveActionError('');
@@ -200,9 +214,11 @@ export const ProfileSettings = () => {
         toast.success('Notifications enabled');
       }
       await refreshPushState();
+      window.dispatchEvent(new Event('cc-push-state-changed'));
     } catch (err) {
       toast.error('Notification update failed', err.response?.data?.message || err.message);
       await refreshPushState();
+      window.dispatchEvent(new Event('cc-push-state-changed'));
     } finally {
       setUpdatingPush(false);
     }
@@ -458,7 +474,7 @@ export const ProfileSettings = () => {
         </Card>
 
         {/* 4. Notifications Card */}
-        <Card className="p-6 sm:p-7 space-y-5">
+        <Card id="notifications" className="scroll-mt-24 p-6 sm:p-7 space-y-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-accent-tint text-accent flex items-center justify-center shrink-0">

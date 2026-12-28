@@ -1,20 +1,65 @@
-import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { TopNavBar } from './TopNavBar';
 import { SideNavBar } from './SideNavBar';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
+import { StickyBanner } from '../ui/StickyBanner';
 import { api } from '../../services/api';
+import { getPushState } from '../../services/pushService';
 import { useToast } from '../../contexts/ToastContext';
+
+const BANNER_DISMISS_KEY = 'cc_notif_banner_dismissed';
 
 export const AppLayout = ({ children }) => {
   const toast = useToast();
+  const location = useLocation();
   const [quickNoteOpen, setQuickNoteOpen] = useState(false);
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [noteTag, setNoteTag] = useState('');
   const [savingNote, setSavingNote] = useState(false);
+  const [showNotifBanner, setShowNotifBanner] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const checkBanner = async () => {
+      try {
+        if (sessionStorage.getItem(BANNER_DISMISS_KEY) === '1') {
+          if (active) setShowNotifBanner(false);
+          return;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      const state = await getPushState();
+      if (!active) return;
+      const shouldShow =
+        state.supported &&
+        state.configured &&
+        !state.subscribed &&
+        state.permission !== 'denied';
+      setShowNotifBanner(shouldShow);
+    };
+
+    checkBanner();
+    window.addEventListener('cc-push-state-changed', checkBanner);
+    return () => {
+      active = false;
+      window.removeEventListener('cc-push-state-changed', checkBanner);
+    };
+  }, []);
+
+  const handleDismissNotifBanner = () => {
+    setShowNotifBanner(false);
+    try {
+      sessionStorage.setItem(BANNER_DISMISS_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const handleSaveQuickNote = async (e) => {
     e.preventDefault();
@@ -47,9 +92,29 @@ export const AppLayout = ({ children }) => {
           <SideNavBar onQuickNoteClick={() => setQuickNoteOpen(true)} />
         </div>
 
-        <main className="flex-1 min-w-0 p-5 sm:p-7 lg:p-9">
-          {children || <Outlet />}
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col">
+          {showNotifBanner && location.pathname !== '/profile' && (
+            <StickyBanner
+              className="top-16 z-30 min-h-11 bg-gradient-to-b from-accent to-accent-hover"
+              onClose={handleDismissNotifBanner}
+            >
+              <p className="mx-0 max-w-[90%] text-[13px] font-medium text-white text-center drop-shadow-sm">
+                Turn on notifications to get updates on assignments, messages, and reminders. Enable them{' '}
+                <Link
+                  to="/profile#notifications"
+                  className="font-semibold underline underline-offset-2 transition duration-200 hover:opacity-80"
+                >
+                  here
+                </Link>
+                .
+              </p>
+            </StickyBanner>
+          )}
+
+          <main className="flex-1 min-w-0 p-5 sm:p-7 lg:p-9">
+            {children || <Outlet />}
+          </main>
+        </div>
       </div>
 
       <Modal
