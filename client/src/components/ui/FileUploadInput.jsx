@@ -161,7 +161,7 @@ export const FileUploadInput = ({
             </button>
           </div>
         ) : (
-          <div className="space-y-2 py-1">
+          <div className="space-y-2.5 py-6">
             <div className="w-10 h-10 rounded-full bg-[#FFFFFF] shadow-apple-xs text-accent mx-auto flex items-center justify-center">
               <Upload className="w-4 h-4" />
             </div>

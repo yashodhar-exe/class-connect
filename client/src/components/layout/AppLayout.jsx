@@ -122,6 +122,7 @@ export const AppLayout = ({ children }) => {
         onClose={() => setQuickNoteOpen(false)}
         title="New Note"
         description="Saved to your private notes."
+        maxWidth="2xl"
       >
         <form onSubmit={handleSaveQuickNote} className="space-y-4">
           <Input

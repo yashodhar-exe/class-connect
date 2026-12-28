@@ -243,7 +243,7 @@ export const LabRecords = () => {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Experiment">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Experiment" maxWidth="2xl">
         <form onSubmit={handleCreateRecord} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

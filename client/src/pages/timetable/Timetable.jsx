@@ -361,6 +361,7 @@ export const Timetable = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add or Edit Period"
+        maxWidth="2xl"
       >
         <form onSubmit={handleSaveEntry} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -447,7 +448,7 @@ export const Timetable = () => {
           resetImportModal();
         }}
         title="Import from Image"
-        description="Upload a timetable image to fill in Monday–Saturday periods."
+        description="Upload a timetable image to fill in periods."
         maxWidth="2xl"
       >
         <div className="space-y-4">

@@ -77,7 +77,7 @@ export const Modal = ({ isOpen, onClose, title, description, children, maxWidth 
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto scroll-inset px-6 sm:px-7 pb-6 sm:pb-7">
+          <div className="flex-1 min-h-0 overflow-y-auto scroll-inset-modal px-6 sm:px-7 pb-6 sm:pb-7">
             {children}
           </div>
         </div>

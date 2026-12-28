@@ -12,6 +12,15 @@ import { extractTimetableFromImageBuffer, normalizeTimetableEntries } from '../s
 import { GoogleDriveService } from '../services/googleDriveService.js';
 import { User } from '../models/User.js';
 
+const isValidHttpUrl = (value) => {
+    try {
+        const parsed = new URL(String(value || '').trim());
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    }
+    catch {
+        return false;
+    }
+};
 const isOwnerOrAdmin = (ownerId, user) => {
     if (!user) return false;
     if (user.role === 'admin') return true;
@@ -85,7 +94,12 @@ export const createAssignment = async (req, res, next) => {
         const initialAttachments = Array.isArray(attachments)
             ? attachments
                 .filter((att) => att && att.fileName && att.fileUrl)
-                .map((att) => normalizeAttachment(att))
+                .map((att) => {
+                    if (att.fileType === 'link' && !isValidHttpUrl(att.fileUrl)) {
+                        throw new AppError('Only valid http:// and https:// links are allowed.', 400);
+                    }
+                    return normalizeAttachment(att);
+                })
             : [];
         if (initialFile && initialFile.fileName && initialFile.fileUrl) {
             initialAttachments.push(
@@ -132,11 +146,23 @@ export const submitAssignment = async (req, res, next) => {
         if (!assignment) {
             return next(new AppError('Assignment not found.', 404));
         }
-        const finalUrl = fileUrl || externalLink;
+        const finalUrl = String(fileUrl || externalLink || '').trim();
         if (!finalUrl) {
-            return next(new AppError('Please upload a file to Google Drive first.', 400));
+            return next(new AppError('Please upload a file or provide a link.', 400));
         }
-        const finalName = fileName || (req.user.name + '_SourceFile.pdf');
+        if (fileType === 'link' && !isValidHttpUrl(finalUrl)) {
+            return next(new AppError('Please provide a valid http:// or https:// link.', 400));
+        }
+        let fallbackName = req.user.name + '_SourceFile.pdf';
+        if (fileType === 'link') {
+            try {
+                fallbackName = new URL(finalUrl).hostname;
+            }
+            catch {
+                fallbackName = 'Link';
+            }
+        }
+        const finalName = (fileName || '').trim() || fallbackName;
         const lowerName = finalName.toLowerCase();
         let detectedType = fileType || '';
         if (!detectedType) {
@@ -155,7 +181,7 @@ export const submitAssignment = async (req, res, next) => {
         assignment.attachments.push({
             fileName: finalName,
             fileUrl: finalUrl,
-            downloadUrl: downloadUrl || '',
+            downloadUrl: detectedType === 'link' ? '' : (downloadUrl || ''),
             fileType: detectedType,
             driveFileId,
             fileSize,
@@ -176,7 +202,7 @@ export const submitAssignment = async (req, res, next) => {
             driveFileId,
             fileName: finalName,
             fileUrl: finalUrl,
-            downloadUrl: downloadUrl || '',
+            downloadUrl: detectedType === 'link' ? '' : (downloadUrl || ''),
             fileSize,
             mimeType,
             externalLink: finalUrl,
@@ -187,7 +213,7 @@ export const submitAssignment = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: 'Source file uploaded to assignment successfully.',
+            message: detectedType === 'link' ? 'Link added to assignment.' : 'Source file uploaded to assignment successfully.',
             assignment,
             submission,
         });

@@ -68,6 +68,10 @@
     margin-block: 14px;
   }
 
+  .scroll-inset-modal::-webkit-scrollbar-track {
+    margin-block: 6px 32px;
+  }
+
   .scroll-inset-sm::-webkit-scrollbar-track {
     margin-block: 6px;
   }

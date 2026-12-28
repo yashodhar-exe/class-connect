@@ -215,7 +215,7 @@ export const Reminders = () => {
         </Card>
       )}
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Reminder">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Reminder" maxWidth="2xl">
         <form onSubmit={handleCreateReminder} className="space-y-4">
           <Input
             label="Title"

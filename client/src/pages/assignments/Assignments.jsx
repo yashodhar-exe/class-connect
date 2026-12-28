@@ -26,6 +26,17 @@ import { OFFICIAL_SUBJECTS, SUBJECT_FILTER_OPTIONS } from '../../constants/subje
 const ASSIGNMENT_FILE_ACCEPT = '.pdf,.ppt,.pptx,.doc,.docx,.zip,.txt,.c,.cpp,.java,.py,.jpg,.jpeg,.png,.webp,.gif';
 const ASSIGNMENT_FORMATS_TEXT = 'PDF, PPT, DOC, JPG, PNG, WEBP, GIF, ZIP, or code';
 
+const normalizeLinkUrl = (raw) => {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const parsed = new URL(candidate);
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw new Error('Only http:// and https:// links are allowed.');
+  }
+  return parsed.href;
+};
+
 export const Assignments = () => {
   const { user, isAdmin } = useAuth();
   const toast = useToast();
@@ -45,6 +56,8 @@ export const Assignments = () => {
   const [activeAssignment, setActiveAssignment] = useState(null);
   const [uploadFiles, setUploadFiles] = useState([]);
   const [uploadFileName, setUploadFileName] = useState('');
+  const [uploadLinkUrl, setUploadLinkUrl] = useState('');
+  const [uploadLinkTitle, setUploadLinkTitle] = useState('');
   const [uploadNotes, setUploadNotes] = useState('');
   const [uploading, setUploading] = useState(false);
 
@@ -56,6 +69,8 @@ export const Assignments = () => {
   const [newMaxMarks, setNewMaxMarks] = useState('');
   const [initialFiles, setInitialFiles] = useState([]);
   const [initialFileName, setInitialFileName] = useState('');
+  const [initialLinkUrl, setInitialLinkUrl] = useState('');
+  const [initialLinkTitle, setInitialLinkTitle] = useState('');
   const [initialFileNotes, setInitialFileNotes] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -85,14 +100,39 @@ export const Assignments = () => {
 
   const handleUploadSourceFile = async (e) => {
     e.preventDefault();
-    if (!activeAssignment || uploadFiles.length === 0) return;
+    if (!activeAssignment) return;
+
+    const hasFiles = uploadFiles.length > 0;
+    const hasLink = Boolean(uploadLinkUrl.trim());
+    if (!hasFiles && !hasLink) return;
+
+    if (hasFiles && !user?.googleDriveConnected) {
+      toast.error(
+        'Google Drive not connected',
+        'Connect Google Drive in Settings to upload files, or add a link instead.'
+      );
+      return;
+    }
+
+    let cleanUrl = '';
+    if (hasLink) {
+      try {
+        cleanUrl = normalizeLinkUrl(uploadLinkUrl);
+        if (!cleanUrl) throw new Error('Please enter a valid link.');
+      } catch (err) {
+        toast.error('Invalid link', err.message || 'Enter a valid URL (e.g. https://...).');
+        return;
+      }
+    }
+
     let uploadedCount = 0;
+    let linkAdded = false;
     try {
       setUploading(true);
-      const isSingle = uploadFiles.length === 1;
+      const isSingleFile = uploadFiles.length === 1;
       for (const file of uploadFiles) {
         const uploaded = await uploadFileToDrive(file);
-        const cleanName = isSingle
+        const cleanName = isSingleFile
           ? uploadFileName.trim() || uploaded.fileName || file.name
           : uploaded.fileName || file.name;
 
@@ -109,20 +149,44 @@ export const Assignments = () => {
         uploadedCount += 1;
       }
 
+      if (cleanUrl) {
+        const title = uploadLinkTitle.trim() || new URL(cleanUrl).hostname;
+        await api.post(`/academic/assignments/${activeAssignment._id}/files`, {
+          fileName: title,
+          fileUrl: cleanUrl,
+          downloadUrl: '',
+          fileType: 'link',
+          notes: uploadNotes.trim(),
+        });
+        linkAdded = true;
+      }
+
       await fetchAssignments();
       setActiveAssignment(null);
       setUploadFiles([]);
       setUploadFileName('');
+      setUploadLinkUrl('');
+      setUploadLinkTitle('');
       setUploadNotes('');
+      const totalAdded = uploadedCount + (linkAdded ? 1 : 0);
       toast.success(
-        uploadedCount === 1 ? 'File uploaded' : `${uploadedCount} files uploaded`
+        linkAdded && uploadedCount === 0
+          ? 'Link added'
+          : !linkAdded && uploadedCount === 1
+            ? 'File uploaded'
+            : !linkAdded
+              ? `${uploadedCount} files uploaded`
+              : `${totalAdded} attachments added`
       );
     } catch (err) {
-      if (uploadedCount > 0) await fetchAssignments();
+      if (uploadedCount > 0 || linkAdded) await fetchAssignments();
+      const totalRequested = uploadFiles.length + (cleanUrl ? 1 : 0);
       toast.error(
         uploadedCount > 0
-          ? `Uploaded ${uploadedCount} of ${uploadFiles.length} files`
-          : 'Failed to upload file',
+          ? `Added ${uploadedCount} of ${totalRequested} attachments`
+          : hasFiles
+            ? 'Failed to upload file'
+            : 'Failed to add link',
         err.response?.data?.message || err.message
       );
     } finally {
@@ -132,14 +196,37 @@ export const Assignments = () => {
 
   const handleCreateAssignment = async (e) => {
     e.preventDefault();
+    const hasFiles = initialFiles.length > 0;
+    const hasLink = Boolean(initialLinkUrl.trim());
+
+    if (hasFiles && !user?.googleDriveConnected) {
+      toast.error(
+        'Google Drive not connected',
+        'Connect Google Drive in Settings to upload files, or add a link instead.'
+      );
+      return;
+    }
+
+    let cleanUrl = '';
+    if (hasLink) {
+      try {
+        cleanUrl = normalizeLinkUrl(initialLinkUrl);
+        if (!cleanUrl) throw new Error('Please enter a valid link.');
+      } catch (err) {
+        toast.error('Invalid link', err.message || 'Enter a valid URL (e.g. https://...).');
+        return;
+      }
+    }
+
     try {
       setCreating(true);
-      const isSingle = initialFiles.length === 1;
       const attachmentsPayload = [];
+
+      const isSingleFile = initialFiles.length === 1;
       for (const file of initialFiles) {
         const uploaded = await uploadFileToDrive(file);
         attachmentsPayload.push({
-          fileName: isSingle
+          fileName: isSingleFile
             ? initialFileName.trim() || uploaded.fileName || file.name
             : uploaded.fileName || file.name,
           fileUrl: uploaded.fileUrl,
@@ -148,6 +235,16 @@ export const Assignments = () => {
           driveFileId: uploaded.driveFileId,
           fileSize: uploaded.fileSize,
           mimeType: uploaded.mimeType,
+          notes: initialFileNotes.trim(),
+        });
+      }
+
+      if (cleanUrl) {
+        attachmentsPayload.push({
+          fileName: initialLinkTitle.trim() || new URL(cleanUrl).hostname,
+          fileUrl: cleanUrl,
+          downloadUrl: '',
+          fileType: 'link',
           notes: initialFileNotes.trim(),
         });
       }
@@ -170,6 +267,8 @@ export const Assignments = () => {
       setNewMaxMarks('');
       setInitialFiles([]);
       setInitialFileName('');
+      setInitialLinkUrl('');
+      setInitialLinkTitle('');
       setInitialFileNotes('');
       setCreateModalOpen(false);
       await fetchAssignments();
@@ -206,11 +305,14 @@ export const Assignments = () => {
             uploadedBy: att.uploadedBy || item.createdBy?._id || item.createdBy,
             fileName: fName,
             fileUrl: att.fileUrl,
+            isLink: att.fileType === 'link',
             downloadUrl:
-              att.downloadUrl ||
-              (att.driveFileId
-                ? `https://drive.google.com/uc?export=download&id=${att.driveFileId}`
-                : att.fileUrl),
+              att.fileType === 'link'
+                ? ''
+                : att.downloadUrl ||
+                (att.driveFileId
+                  ? `https://drive.google.com/uc?export=download&id=${att.driveFileId}`
+                  : att.fileUrl),
             notes: att.notes || '',
             uploaderName: att.uploaderName || item.creatorName || item.createdBy?.name || 'Member',
             uploadedAt: att.uploadedAt || item.createdAt,
@@ -234,9 +336,10 @@ export const Assignments = () => {
             uploadedBy: sub.student?._id || sub.student,
             fileName: fName,
             fileUrl: url,
+            isLink: !sub.driveFileId && !sub.downloadUrl && Boolean(sub.externalLink),
             downloadUrl:
               sub.downloadUrl ||
-              (sub.driveFileId ? `https://drive.google.com/uc?export=download&id=${sub.driveFileId}` : url),
+              (sub.driveFileId ? `https://drive.google.com/uc?export=download&id=${sub.driveFileId}` : ''),
             notes: sub.notes || '',
             uploaderName: sub.student?.name || 'Student',
             uploadedAt: sub.submissionDate || sub.createdAt,
@@ -307,13 +410,13 @@ export const Assignments = () => {
           ...a,
           attachments: Array.isArray(a.attachments)
             ? a.attachments.map((att) =>
-                String(att._id) === String(fileId) ? { ...att, likes: nextLikes } : att
-              )
+              String(att._id) === String(fileId) ? { ...att, likes: nextLikes } : att
+            )
             : a.attachments,
           submissions: Array.isArray(a.submissions)
             ? a.submissions.map((sub) =>
-                String(sub._id) === String(fileId) ? { ...sub, likes: nextLikes } : sub
-              )
+              String(sub._id) === String(fileId) ? { ...sub, likes: nextLikes } : sub
+            )
             : a.submissions,
         };
       })
@@ -421,8 +524,8 @@ export const Assignments = () => {
             const markStatus = togglingIds.has(item._id)
               ? 'running'
               : isDone
-              ? 'done'
-              : 'pending';
+                ? 'done'
+                : 'pending';
 
             return (
               <Card key={item._id} elevated className="flex flex-col justify-between gap-5">
@@ -476,18 +579,16 @@ export const Assignments = () => {
                       />
                     </button>
                     <p
-                      className={`text-[13px] text-[#6E6E73] leading-relaxed pl-[31px] transition-opacity ${
-                        isDone ? 'opacity-60' : ''
-                      }`}
+                      className={`text-[13px] text-[#6E6E73] leading-relaxed pl-[31px] transition-opacity ${isDone ? 'opacity-60' : ''
+                        }`}
                     >
                       {item.description}
                     </p>
                   </div>
 
                   <div
-                    className={`flex flex-wrap items-center gap-4 text-xs text-[#86868B] pl-[31px] transition-opacity ${
-                      isDone ? 'opacity-60' : ''
-                    }`}
+                    className={`flex flex-wrap items-center gap-4 text-xs text-[#86868B] pl-[31px] transition-opacity ${isDone ? 'opacity-60' : ''
+                      }`}
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" />
@@ -548,14 +649,16 @@ export const Assignments = () => {
                             >
                               Open
                             </a>
-                            <a
-                              href={file.downloadUrl || file.fileUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-accent bg-accent-tint hover:bg-accent-tint-hover rounded-full transition-colors"
-                            >
-                              Download
-                            </a>
+                            {!file.isLink && (
+                              <a
+                                href={file.downloadUrl || file.fileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-accent bg-accent-tint hover:bg-accent-tint-hover rounded-full transition-colors"
+                              >
+                                Download
+                              </a>
+                            )}
                             {file.deletableId && canDelete(file.uploadedBy) && (
                               <button
                                 type="button"
@@ -580,12 +683,14 @@ export const Assignments = () => {
                         setActiveAssignment(item);
                         setUploadFiles([]);
                         setUploadFileName('');
+                        setUploadLinkUrl('');
+                        setUploadLinkTitle('');
                         setUploadNotes('');
                       }}
                       className="w-full"
                     >
                       <Upload className="w-3.5 h-3.5 mr-1.5" />
-                      <span>Upload Files</span>
+                      <span>Add Files or Link</span>
                     </Button>
                   </div>
                 </div>
@@ -595,16 +700,16 @@ export const Assignments = () => {
         )}
       </div>
 
-      {/* Upload File Modal */}
+      {/* Upload File or Link Modal */}
       <Modal
         isOpen={!!activeAssignment}
         onClose={() => setActiveAssignment(null)}
-        title={activeAssignment ? `Upload File · ${activeAssignment.title}` : 'Upload File'}
-        maxWidth="lg"
+        title={activeAssignment ? `Add Attachment · ${activeAssignment.title}` : 'Add Attachment'}
+        maxWidth="2xl"
       >
         <form onSubmit={handleUploadSourceFile} className="space-y-4">
           <FileUploadInput
-            label="Select files"
+            label="Files"
             multiple
             accept={ASSIGNMENT_FILE_ACCEPT}
             formatsText={ASSIGNMENT_FORMATS_TEXT}
@@ -614,7 +719,6 @@ export const Assignments = () => {
               if (files.length === 1 && !uploadFileName) setUploadFileName(files[0].name);
               if (files.length !== 1) setUploadFileName('');
             }}
-            required
           />
 
           {uploadFiles.length === 1 && (
@@ -627,11 +731,28 @@ export const Assignments = () => {
             />
           )}
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Link URL"
+              type="text"
+              inputMode="url"
+              placeholder="https://docs.google.com/..."
+              value={uploadLinkUrl}
+              onChange={(e) => setUploadLinkUrl(e.target.value)}
+            />
+            <Input
+              label="Link title"
+              placeholder="Optional"
+              value={uploadLinkTitle}
+              onChange={(e) => setUploadLinkTitle(e.target.value)}
+            />
+          </div>
+
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[#6E6E73] px-0.5">Note</label>
             <textarea
               className="w-full bg-[#F5F5F7] text-[#1D1D1F] rounded-[14px] px-4 py-2.5 text-sm placeholder:text-[#86868B] border border-transparent focus:outline-none focus:bg-white focus:border-accent/40 focus:ring-2 focus:ring-accent/20 min-h-[75px]"
-              placeholder="Short note about these files..."
+              placeholder="Short note"
               value={uploadNotes}
               onChange={(e) => setUploadNotes(e.target.value)}
             />
@@ -646,9 +767,18 @@ export const Assignments = () => {
               variant="primary"
               size="sm"
               isLoading={uploading}
-              disabled={uploadFiles.length === 0 || !user?.googleDriveConnected}
+              disabled={
+                (uploadFiles.length === 0 && !uploadLinkUrl.trim()) ||
+                (uploadFiles.length > 0 && !user?.googleDriveConnected)
+              }
             >
-              {uploadFiles.length > 1 ? `Upload ${uploadFiles.length} Files` : 'Upload'}
+              {uploadFiles.length > 0 && uploadLinkUrl.trim()
+                ? 'Add All'
+                : uploadLinkUrl.trim()
+                  ? 'Add Link'
+                  : uploadFiles.length > 1
+                    ? `Upload ${uploadFiles.length} Files`
+                    : 'Upload'}
             </Button>
           </div>
         </form>
@@ -659,7 +789,7 @@ export const Assignments = () => {
         isOpen={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
         title="New Assignment"
-        maxWidth="lg"
+        maxWidth="2xl"
       >
         <form onSubmit={handleCreateAssignment} className="space-y-4">
           <Input
@@ -734,6 +864,23 @@ export const Assignments = () => {
               />
             )}
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Link URL (optional)"
+                type="text"
+                inputMode="url"
+                placeholder="https://docs.google.com/..."
+                value={initialLinkUrl}
+                onChange={(e) => setInitialLinkUrl(e.target.value)}
+              />
+              <Input
+                label="Link title"
+                placeholder="Optional"
+                value={initialLinkTitle}
+                onChange={(e) => setInitialLinkTitle(e.target.value)}
+              />
+            </div>
+
             <Input
               label="Note"
               placeholder="Short note"
@@ -751,7 +898,7 @@ export const Assignments = () => {
               variant="primary"
               size="sm"
               isLoading={creating}
-              disabled={Boolean(initialFiles.length > 0 && !user?.googleDriveConnected)}
+              disabled={initialFiles.length > 0 && !user?.googleDriveConnected}
             >
               Add Assignment
             </Button>

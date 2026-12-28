@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, ExternalLink, CheckCircle2, Trash2 } from 'lucide-react';
+import { Plus, CheckCircle2, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -238,19 +238,18 @@ export const QuestionPapers = () => {
                 )}
               </div>
 
-              <div className="pt-3.5 border-t border-black/[0.06] flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#86868B] truncate max-w-[130px]">{paper.fileName}</span>
+              <div className="pt-3.5 border-t border-black/[0.06] flex items-center justify-between gap-3">
+                <span className="text-[11px] text-[#86868B] truncate min-w-0 flex-1">{paper.fileName}</span>
 
-                <div className="flex items-center gap-3 text-xs font-medium shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {paper.fileUrl && (
                     <a
                       href={paper.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-accent hover:opacity-80 inline-flex items-center gap-1"
+                      className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#E5E5EA] rounded-full transition-colors"
                     >
-                      <span>Open</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Open
                     </a>
                   )}
                   {paper.solutionUrl && (
@@ -258,10 +257,9 @@ export const QuestionPapers = () => {
                       href={paper.solutionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1D7F3C] hover:opacity-80 inline-flex items-center gap-1"
+                      className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-[#1D7F3C] bg-[#E7F8EC] hover:bg-[#D5F2DF] rounded-full transition-colors"
                     >
-                      <span>Answers</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Answers
                     </a>
                   )}
                 </div>
@@ -271,7 +269,7 @@ export const QuestionPapers = () => {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Question Paper">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Question Paper" maxWidth="2xl">
         <form onSubmit={handleUploadPaper} className="space-y-4">
           <FileUploadInput
             label="Select paper"

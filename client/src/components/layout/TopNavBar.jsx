@@ -165,7 +165,7 @@ export const TopNavBar = () => {
           </button>
 
           {showProfileMenu && (
-            <div className="absolute right-0 mt-2 w-56 frosted-popover rounded-[20px] p-2 z-50">
+            <div className="absolute right-0 mt-2 w-56 bg-white shadow-[0_0_0_0.5px_rgba(15,23,42,0.08),0_16px_40px_rgba(15,23,42,0.12)] rounded-[20px] p-2 z-50">
               <div className="px-3 py-2 border-b border-black/[0.06] mb-1">
                 <p className="text-[13px] font-semibold text-[#1D1D1F] truncate">{user?.name}</p>
                 <p className="text-[11px] text-[#86868B] truncate">{user?.email}</p>

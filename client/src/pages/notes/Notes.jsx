@@ -196,6 +196,7 @@ export const Notes = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingNote ? 'Edit Note' : 'New Note'}
+        maxWidth="2xl"
       >
         <form onSubmit={handleSaveNote} className="space-y-4">
           <Input

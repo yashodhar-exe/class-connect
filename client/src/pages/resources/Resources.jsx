@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, ExternalLink, Download, Trash2, Search } from 'lucide-react';
+import { Plus, Trash2, Search } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../contexts/ConfirmContext';
@@ -234,19 +234,18 @@ export const Resources = () => {
                 )}
               </div>
 
-              <div className="pt-3.5 border-t border-black/[0.06] flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#86868B] truncate max-w-[130px]">{item.fileName}</span>
+              <div className="pt-3.5 border-t border-black/[0.06] flex items-center justify-between gap-3">
+                <span className="text-[11px] text-[#86868B] truncate min-w-0 flex-1">{item.fileName}</span>
 
                 {item.fileUrl || item.driveFileId ? (
-                  <div className="flex items-center gap-2.5 shrink-0 text-xs font-medium">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <a
                       href={item.fileUrl || `https://drive.google.com/file/d/${item.driveFileId}/view`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1D1D1F] hover:text-accent inline-flex items-center gap-1"
+                      className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#E5E5EA] rounded-full transition-colors"
                     >
-                      <span>Open</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Open
                     </a>
                     <a
                       href={
@@ -257,14 +256,13 @@ export const Resources = () => {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-accent hover:opacity-80 inline-flex items-center gap-1"
+                      className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-accent bg-accent-tint hover:bg-accent-tint-hover rounded-full transition-colors"
                     >
-                      <Download className="w-3 h-3" />
-                      <span>Download</span>
+                      Download
                     </a>
                   </div>
                 ) : (
-                  <span className="text-[11px] text-[#86868B]">No file</span>
+                  <span className="text-[11px] text-[#86868B] shrink-0">No file</span>
                 )}
               </div>
             </Card>
@@ -272,7 +270,7 @@ export const Resources = () => {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Upload Resource">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Upload Resource" maxWidth="2xl">
         <form onSubmit={handleShareResource} className="space-y-4">
           <FileUploadInput
             label="Select files"

@@ -174,7 +174,7 @@ export const Projects = () => {
         )}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Project">
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Add Project" maxWidth="2xl">
         <form onSubmit={handleCreateProject} className="space-y-4">
           <Input
             label="Title"
