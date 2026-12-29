@@ -4,8 +4,7 @@ import { Resource } from '../models/Resource.js';
 import { QuestionPaper } from '../models/QuestionPaper.js';
 import { TemporaryMessage, Notification } from '../models/Note.js';
 import { AppError } from '../middleware/errorHandler.js';
-import { sendNotificationToUser, broadcastSectionNotification } from '../services/socketService.js';
-import { ENV } from '../config/env.js';
+import { sendNotificationToUser, broadcastAnnouncement } from '../services/socketService.js';
 export const getPendingUsers = async (req, res, next) => {
     try {
         const pendingUsers = await User.find({ status: 'pending' }).sort({ createdAt: -1 });
@@ -146,7 +145,6 @@ export const getAdminStats = async (_req, res, next) => {
                 totalResources,
                 totalPYQs,
                 activeMessages,
-                section: ENV.ALLOWED_SECTION,
             },
         });
     }
@@ -171,7 +169,7 @@ export const postAnnouncement = async (req, res, next) => {
             });
             sendNotificationToUser(student._id.toString(), notif);
         }
-        broadcastSectionNotification(ENV.ALLOWED_SECTION, {
+        broadcastAnnouncement({
             title,
             message,
             postedBy: req.user?.name || 'Administrator',

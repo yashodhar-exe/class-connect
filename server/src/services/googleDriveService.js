@@ -120,7 +120,7 @@ export class GoogleDriveService {
             requestBody: {
                 name: ROOT_FOLDER_NAME,
                 mimeType: 'application/vnd.google-apps.folder',
-                description: 'Class Connect Academic Storage for CSE Section 21',
+                description: 'Class Connect Academic Storage',
             },
             fields: 'id',
         });

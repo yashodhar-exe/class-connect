@@ -21,11 +21,6 @@ const userSchema = new Schema({
         uppercase: true,
         trim: true,
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
     department: {
         type: String,
         default: 'Computer Science and Engineering',

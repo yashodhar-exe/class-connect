@@ -122,7 +122,6 @@ export const createAssignment = async (req, res, next) => {
             createdBy: req.user._id,
             creatorName: req.user.name,
             creatorRollNumber: req.user.rollNumber,
-            section: req.user.section || '21',
         });
         // Notify all approved users (including admins) except the creator
         await notifyApprovedUsers({
@@ -177,7 +176,7 @@ export const submitAssignment = async (req, res, next) => {
             else detectedType = 'drive';
         }
 
-        // Append to assignment attachments so every student in Section 21 can view & download
+        // Append to assignment attachments so every approved student can view & download
         assignment.attachments.push({
             fileName: finalName,
             fileUrl: finalUrl,
@@ -470,7 +469,6 @@ export const createProject = async (req, res, next) => {
             driveFolderId,
             resources: resources || [],
             progressPercentage: progressPercentage || 0,
-            section: req.user.section || '21',
         });
         res.status(201).json({ success: true, message: 'Project created successfully.', project });
     }
@@ -522,7 +520,6 @@ export const createLabRecord = async (req, res, next) => {
             labManualDownloadUrl: labManualDownloadUrl || '',
             dueDate,
             createdBy: req.user._id,
-            section: req.user.section || '21',
         });
         res.status(201).json({ success: true, message: 'Lab record experiment added.', record });
     }
@@ -548,15 +545,13 @@ export const deleteLabRecord = async (req, res, next) => {
         next(err);
     }
 };
-// --- SUBJECT RESOURCES (LECTURE & LAB) ---
+// --- SUBJECT RESOURCES ---
 export const getResources = async (req, res, next) => {
     try {
-        const { subject, category, search } = req.query;
+        const { subject, search } = req.query;
         const filter = {};
         if (subject && subject !== 'All')
             filter.subject = subject;
-        if (category && category !== 'all')
-            filter.category = category;
         if (search) {
             filter.$or = [
                 { title: new RegExp(search, 'i') },
@@ -575,16 +570,14 @@ export const getResources = async (req, res, next) => {
 };
 export const createResource = async (req, res, next) => {
     try {
-        const { title, subject, category, description, unit, driveFileId, fileUrl, downloadUrl, fileName, fileSize, mimeType, externalUrl, tags } = req.body;
-        if (!title || !subject || !category || !fileName) {
-            return next(new AppError('Title, subject, category, and fileName are required.', 400));
+        const { title, subject, description, driveFileId, fileUrl, downloadUrl, fileName, fileSize, mimeType, externalUrl, tags } = req.body;
+        if (!title || !subject || !fileName) {
+            return next(new AppError('Title, subject, and fileName are required.', 400));
         }
         const resource = await Resource.create({
             title,
             subject,
-            category,
             description: description || '',
-            unit: unit || '',
             uploadedBy: req.user._id,
             driveFileId: driveFileId || '',
             fileUrl: fileUrl || '',
@@ -594,7 +587,6 @@ export const createResource = async (req, res, next) => {
             mimeType: mimeType || 'application/pdf',
             externalUrl: externalUrl || '',
             tags: tags || [],
-            section: req.user.section || '21',
         });
         res.status(201).json({ success: true, message: 'Resource shared successfully.', resource });
     }
@@ -663,7 +655,6 @@ export const createQuestionPaper = async (req, res, next) => {
             solutionUrl,
             solutionDownloadUrl: solutionDownloadUrl || '',
             uploadedBy: req.user._id,
-            section: req.user.section || '21',
         });
         res.status(201).json({ success: true, message: 'Question paper archived.', paper });
     }
@@ -693,10 +684,9 @@ export const deleteQuestionPaper = async (req, res, next) => {
     }
 };
 // --- TIMETABLE ---
-export const getTimetable = async (req, res, next) => {
+export const getTimetable = async (_req, res, next) => {
     try {
-        const section = req.user?.section || '21';
-        const entries = await TimetableEntry.find({ section }).sort({ day: 1, periodNumber: 1 });
+        const entries = await TimetableEntry.find().sort({ day: 1, periodNumber: 1 });
         res.status(200).json({ success: true, count: entries.length, timetable: entries });
     }
     catch (err) {
@@ -705,12 +695,11 @@ export const getTimetable = async (req, res, next) => {
 };
 export const updateTimetableEntry = async (req, res, next) => {
     try {
-        const section = req.user?.section || '21';
         const { day, periodNumber, startTime, endTime, subject, subjectCode, roomNumber, type } = req.body;
         if (!day || !periodNumber || !startTime || !endTime || !subject) {
             return next(new AppError('Day, period number, start time, end time, and subject are required.', 400));
         }
-        const entry = await TimetableEntry.findOneAndUpdate({ day, periodNumber, section }, {
+        const entry = await TimetableEntry.findOneAndUpdate({ day, periodNumber }, {
             day,
             periodNumber,
             startTime: String(startTime).trim(),
@@ -720,7 +709,6 @@ export const updateTimetableEntry = async (req, res, next) => {
             facultyName: '',
             roomNumber: roomNumber ? String(roomNumber).trim() : '',
             type: type || 'theory',
-            section,
         }, { upsert: true, new: true, runValidators: true });
         res.status(200).json({ success: true, message: 'Timetable entry updated.', entry });
     }
@@ -746,7 +734,6 @@ export const extractTimetableFromImage = async (req, res, next) => {
 };
 export const replaceTimetable = async (req, res, next) => {
     try {
-        const section = req.user?.section || '21';
         const rawEntries = req.body?.entries;
         if (!Array.isArray(rawEntries) || rawEntries.length === 0) {
             return next(new AppError('Provide at least one valid timetable entry to save.', 400));
@@ -757,11 +744,10 @@ export const replaceTimetable = async (req, res, next) => {
         }
         const docs = normalized.map((entry) => ({
             ...entry,
-            section,
             subjectCode: '',
             facultyName: '',
         }));
-        await TimetableEntry.deleteMany({ section });
+        await TimetableEntry.deleteMany({});
         const inserted = await TimetableEntry.insertMany(docs);
         res.status(200).json({
             success: true,

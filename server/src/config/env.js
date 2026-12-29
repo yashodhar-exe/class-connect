@@ -27,7 +27,6 @@ export const ENV = {
             ...(isProduction ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173']),
         ])
     ),
-    ALLOWED_SECTION: process.env.ALLOWED_SECTION || '21',
     UNIVERSITY_NAME: process.env.UNIVERSITY_NAME || "Vignan's Foundation for Science, Technology and Research (VFSTR)",
     DEPARTMENT_NAME: process.env.DEPARTMENT_NAME || 'Computer Science and Engineering',
     MONGODB_URI: process.env.MONGODB_URI || '',

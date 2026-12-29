@@ -1,14 +1,11 @@
 import { TemporaryMessage } from '../models/Note.js';
 import { AppError } from '../middleware/errorHandler.js';
-import { ENV } from '../config/env.js';
 import { broadcastTemporaryMessage, broadcastDeleteMessage } from '../services/socketService.js';
 import { notifyApprovedUsers } from '../services/notificationService.js';
 export const getTemporaryMessages = async (req, res, next) => {
     try {
-        const section = String(req.user?.section || ENV.ALLOWED_SECTION || '21').trim();
         const now = new Date();
         const messages = await TemporaryMessage.find({
-            section,
             expiresAt: { $gt: now },
         })
             .populate('sender', 'name rollNumber avatar')
@@ -26,7 +23,6 @@ export const postTemporaryMessage = async (req, res, next) => {
             return next(new AppError('Message text is required.', 400));
         }
         const user = req.user;
-        const section = String(user.section || ENV.ALLOWED_SECTION || '21').trim();
         // All messages remain available for 24 hours before automatic deletion
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
         const tempMessage = await TemporaryMessage.create({
@@ -35,13 +31,12 @@ export const postTemporaryMessage = async (req, res, next) => {
             senderRollNumber: user.rollNumber,
             senderRole: user.role,
             message: message.trim(),
-            section,
             expiresAt,
             isAnnouncement: user.role === 'admin' ? !!isAnnouncement : false,
         });
         const populated = await TemporaryMessage.findById(tempMessage._id).populate('sender', 'name rollNumber avatar');
-        // Real-time delivery to all active sockets in section
-        broadcastTemporaryMessage(section, populated);
+        // Real-time delivery to all active sockets
+        broadcastTemporaryMessage(populated);
         const trimmed = message.trim();
         const preview = trimmed.length > 80 ? `${trimmed.slice(0, 77)}...` : trimmed;
         await notifyApprovedUsers({
@@ -68,7 +63,7 @@ export const deleteTemporaryMessage = async (req, res, next) => {
             return next(new AppError('Not authorized to delete this message.', 403));
         }
         await TemporaryMessage.findByIdAndDelete(messageId);
-        broadcastDeleteMessage(message.section, messageId);
+        broadcastDeleteMessage(messageId);
         res.status(200).json({ success: true, message: 'Message deleted.' });
     }
     catch (err) {

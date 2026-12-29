@@ -53,11 +53,6 @@ const assignmentSchema = new Schema({
         type: Number,
         default: null,
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
     type: {
         type: String,
         enum: ['assignment', 'lab_observation', 'mini_project'],

@@ -136,7 +136,7 @@ Class Connect/
 | `/api/admin` | Pending queue, account approval/decline, status management, user list | Admin only |
 | `/api/academic` | Assignments (and file likes/deletes), projects, lab records, resources, question papers, timetable (and AI extraction) | Approved users (admin for timetable & lab creation) |
 | `/api/user` | Private notes and shared reminders | Approved users |
-| `/api/messages` | 24-hour ephemeral section messages (`/api/temporary-messages` alias supported) | Approved users |
+| `/api/messages` | 24-hour ephemeral class messages (`/api/temporary-messages` alias supported) | Approved users |
 | `/api/notifications` | In-app notifications and read states | Approved users |
 | `/api/google-drive` | OAuth link generation, callback, status, disconnect, and file upload | Authenticated users |
 

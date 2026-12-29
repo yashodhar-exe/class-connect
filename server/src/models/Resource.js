@@ -10,16 +10,7 @@ const resourceSchema = new Schema({
         required: [true, 'Subject is required'],
         trim: true,
     },
-    category: {
-        type: String,
-        enum: ['lecture', 'lab'],
-        required: [true, 'Category (lecture or lab) is required'],
-    },
     description: {
-        type: String,
-        default: '',
-    },
-    unit: {
         type: String,
         default: '',
     },
@@ -62,11 +53,6 @@ const resourceSchema = new Schema({
             trim: true,
         },
     ],
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
 }, {
     timestamps: true,
 });

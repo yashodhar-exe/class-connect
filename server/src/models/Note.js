@@ -98,11 +98,6 @@ const temporaryMessageSchema = new Schema({
         trim: true,
         maxlength: [1000, 'Message cannot exceed 1000 characters'],
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
     expiresAt: {
         type: Date,
         required: true,

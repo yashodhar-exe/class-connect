@@ -70,11 +70,6 @@ const questionPaperSchema = new Schema({
         ref: 'User',
         required: true,
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
 }, {
     timestamps: true,
 });

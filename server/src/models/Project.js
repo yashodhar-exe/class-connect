@@ -56,11 +56,6 @@ const projectSchema = new Schema({
         max: 100,
         default: 0,
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
 }, {
     timestamps: true,
 });

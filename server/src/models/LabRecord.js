@@ -41,11 +41,6 @@ const labRecordSchema = new Schema({
     dueDate: {
         type: Date,
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
     createdBy: {
         type: Schema.Types.ObjectId,
         ref: 'User',
@@ -54,5 +49,5 @@ const labRecordSchema = new Schema({
 }, {
     timestamps: true,
 });
-labRecordSchema.index({ subject: 1, experimentNumber: 1, section: 1 }, { unique: true });
+labRecordSchema.index({ subject: 1, experimentNumber: 1 }, { unique: true });
 export const LabRecord = mongoose.model('LabRecord', labRecordSchema);

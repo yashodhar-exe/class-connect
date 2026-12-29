@@ -5,7 +5,7 @@ import { User } from '../models/User.js';
 
 let io = null;
 
-const getRoomSection = (user) => String(user?.section || ENV.ALLOWED_SECTION || '21').trim();
+const CLASS_ROOM = 'class_connect';
 
 export const initSocket = (server) => {
     io = new SocketIOServer(server, {
@@ -41,27 +41,25 @@ export const initSocket = (server) => {
     io.on('connection', (socket) => {
         const user = socket.user;
         const userId = user._id.toString();
-        const section = getRoomSection(user);
-        const room = `section_${section}`;
-        // Join section room and private user room
-        socket.join(room);
+        // Join shared class room and private user room
+        socket.join(CLASS_ROOM);
         socket.join(`user_${userId}`);
-        console.log(`[socket] ${user.rollNumber} connected (section ${section})`);
+        console.log(`[socket] ${user.rollNumber} connected`);
         // Handle real-time typing events
         socket.on('typing', () => {
-            socket.to(room).emit('user_typing', {
+            socket.to(CLASS_ROOM).emit('user_typing', {
                 userId,
                 userName: user.name,
             });
         });
         socket.on('stop_typing', () => {
-            socket.to(room).emit('user_stop_typing', {
+            socket.to(CLASS_ROOM).emit('user_stop_typing', {
                 userId,
                 userName: user.name,
             });
         });
         socket.on('disconnect', () => {
-            socket.to(room).emit('user_stop_typing', {
+            socket.to(CLASS_ROOM).emit('user_stop_typing', {
                 userId,
                 userName: user.name,
             });
@@ -75,14 +73,14 @@ export const getIO = () => {
     }
     return io;
 };
-export const broadcastTemporaryMessage = (section, messageData) => {
+export const broadcastTemporaryMessage = (messageData) => {
     if (io) {
-        io.to(`section_${String(section || ENV.ALLOWED_SECTION || '21').trim()}`).emit('new_temporary_message', messageData);
+        io.to(CLASS_ROOM).emit('new_temporary_message', messageData);
     }
 };
-export const broadcastDeleteMessage = (section, messageId) => {
+export const broadcastDeleteMessage = (messageId) => {
     if (io) {
-        io.to(`section_${String(section || ENV.ALLOWED_SECTION || '21').trim()}`).emit('delete_temporary_message', {
+        io.to(CLASS_ROOM).emit('delete_temporary_message', {
             messageId: String(messageId),
         });
     }
@@ -92,8 +90,8 @@ export const sendNotificationToUser = (userId, notificationData) => {
         io.to(`user_${userId}`).emit('new_notification', notificationData);
     }
 };
-export const broadcastSectionNotification = (section, notificationData) => {
+export const broadcastAnnouncement = (notificationData) => {
     if (io) {
-        io.to(`section_${String(section || ENV.ALLOWED_SECTION || '21').trim()}`).emit('section_announcement', notificationData);
+        io.to(CLASS_ROOM).emit('section_announcement', notificationData);
     }
 };

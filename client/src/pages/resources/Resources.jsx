@@ -8,7 +8,6 @@ import { api } from '../../services/api';
 import { uploadFileToDrive } from '../../services/fileUploadService';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { FileUploadInput } from '../../components/ui/FileUploadInput';
@@ -39,8 +38,6 @@ export const Resources = () => {
   const [fileObjs, setFileObjs] = useState([]);
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState(OFFICIAL_SUBJECTS[0]);
-  const [category, setCategory] = useState('lecture');
-  const [unit, setUnit] = useState('Unit 1');
   const [fileName, setFileName] = useState('');
   const [tags, setTags] = useState('');
   const [saving, setSaving] = useState(false);
@@ -87,8 +84,6 @@ export const Resources = () => {
         await api.post('/academic/resources', {
           title: isSingle ? title.trim() || derivedTitle : derivedTitle,
           subject,
-          category,
-          unit,
           fileName: isSingle
             ? fileName.trim() || uploaded.fileName || file.name
             : uploaded.fileName || file.name,
@@ -198,12 +193,7 @@ export const Resources = () => {
             <Card key={item._id} elevated className="flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant={item.category === 'lecture' ? 'purple' : 'live'}>
-                      {item.category === 'lecture' ? 'Notes' : 'Lab Manual'}
-                    </Badge>
-                    {item.unit && <Badge variant="neutral">{item.unit}</Badge>}
-                  </div>
+                  <span className="text-sm font-semibold tracking-[-0.01em] text-accent">{item.subject}</span>
                   {canDelete(item.uploadedBy) && (
                     <button
                       type="button"
@@ -216,12 +206,9 @@ export const Resources = () => {
                   )}
                 </div>
 
-                <div>
-                  <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#0B0B0F] line-clamp-2 leading-snug">
-                    {item.title}
-                  </h3>
-                  <span className="text-xs font-medium text-accent block mt-1">{item.subject}</span>
-                </div>
+                <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#0B0B0F] line-clamp-2 leading-snug">
+                  {item.title}
+                </h3>
 
                 {item.tags?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
@@ -298,7 +285,7 @@ export const Resources = () => {
             />
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className={fileObjs.length <= 1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-[#6E6E73] px-0.5">Subject</label>
               <select
@@ -312,21 +299,6 @@ export const Resources = () => {
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#6E6E73] px-0.5">Type</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#F5F5F7] text-[#1D1D1F] rounded-[14px] px-4 py-2.5 text-sm border border-transparent focus:outline-none focus:bg-white focus:border-accent/40 focus:ring-2 focus:ring-accent/20"
-              >
-                <option value="lecture">Lecture Notes</option>
-                <option value="lab">Lab Manual</option>
-              </select>
-            </div>
-          </div>
-
-          <div className={fileObjs.length <= 1 ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
-            <Input label="Unit" placeholder="e.g. Unit 2" value={unit} onChange={(e) => setUnit(e.target.value)} />
             {fileObjs.length <= 1 && (
               <Input label="File name" placeholder="e.g. Notes.pdf" value={fileName} onChange={(e) => setFileName(e.target.value)} />
             )}

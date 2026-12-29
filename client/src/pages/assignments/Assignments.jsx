@@ -688,7 +688,7 @@ export const Assignments = () => {
                       }}
                       className="w-full"
                     >
-                      <span>Add Files or Link</span>
+                      <span>Add Files or Links</span>
                     </Button>
                   </div>
                 </div>

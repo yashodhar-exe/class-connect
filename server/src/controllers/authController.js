@@ -16,7 +16,6 @@ const registerSchema = z.object({
         .string()
         .min(5, 'Valid roll number is required')
         .toUpperCase(),
-    section: z.string().optional(),
     password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 const generateToken = (userId, role) => {
@@ -31,7 +30,7 @@ export const register = async (req, res, next) => {
             const errorMsg = parseResult.error.errors.map((e) => e.message).join(', ');
             return next(new AppError(errorMsg, 400));
         }
-        const { name, email, rollNumber, section, password } = parseResult.data;
+        const { name, email, rollNumber, password } = parseResult.data;
         // Check if email or roll number already registered
         const existingEmail = await User.findOne({ email: email.toLowerCase() });
         if (existingEmail) {
@@ -46,7 +45,6 @@ export const register = async (req, res, next) => {
             name,
             email: email.toLowerCase(),
             rollNumber,
-            section: section ? section.trim() : ENV.ALLOWED_SECTION,
             password,
             role: 'student',
             status: 'pending',
@@ -76,7 +74,6 @@ export const register = async (req, res, next) => {
                 name: newUser.name,
                 email: newUser.email,
                 rollNumber: newUser.rollNumber,
-                section: newUser.section,
                 role: newUser.role,
                 status: newUser.status,
             },
@@ -118,7 +115,6 @@ export const login = async (req, res, next) => {
                 name: user.name,
                 email: user.email,
                 rollNumber: user.rollNumber,
-                section: user.section,
                 role: user.role,
                 status: user.status,
                 googleDriveConnected: user.googleDriveConnected,
@@ -152,7 +148,6 @@ export const getMe = async (req, res, next) => {
                 name: user.name,
                 email: user.email,
                 rollNumber: user.rollNumber,
-                section: user.section,
                 role: user.role,
                 status: user.status,
                 googleDriveConnected: Boolean(driveStatus?.isConnected),
@@ -218,7 +213,6 @@ export const updateProfile = async (req, res, next) => {
                 name: updated.name,
                 email: updated.email,
                 rollNumber: updated.rollNumber,
-                section: updated.section,
                 role: updated.role,
                 status: updated.status,
                 googleDriveConnected: updated.googleDriveConnected,

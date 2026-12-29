@@ -44,13 +44,8 @@ const timetableEntrySchema = new Schema({
         enum: ['theory', 'lab', 'tutorial', 'seminar', 'library', 'sports', 'other'],
         default: 'theory',
     },
-    section: {
-        type: String,
-        default: '21',
-        trim: true,
-    },
 }, {
     timestamps: true,
 });
-timetableEntrySchema.index({ day: 1, periodNumber: 1, section: 1 }, { unique: true });
+timetableEntrySchema.index({ day: 1, periodNumber: 1 }, { unique: true });
 export const TimetableEntry = mongoose.model('TimetableEntry', timetableEntrySchema);

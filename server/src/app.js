@@ -41,7 +41,6 @@ app.get('/api/health', (_req, res) => {
     res.status(200).json({
         status: 'healthy',
         platform: 'Class Connect — Student Academic Platform',
-        targetSection: `CSE Section ${ENV.ALLOWED_SECTION}`,
         university: ENV.UNIVERSITY_NAME,
         timestamp: new Date().toISOString(),
     });
